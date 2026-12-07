@@ -1,0 +1,4 @@
+# Credits
+
+| asset | author | license |
+| ----- | ------ | ------- |
