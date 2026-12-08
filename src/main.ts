@@ -7,6 +7,15 @@ import {
   Scene,
   Vector3,
 } from "@babylonjs/core";
+import { createSimLoop } from "./sim/loop.ts";
+import { createInitialState, stepSimulation } from "./sim/state.ts";
+
+const overlayEL = document.getElementById("debug-overlay");
+const state = createInitialState();
+
+const simLoop = createSimLoop((dt: number) => {
+  stepSimulation(state, dt);
+});
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
 const engine = new Engine(canvas, true);
@@ -28,9 +37,9 @@ const createScene = () => {
   const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
   light.intensity = 0.9;
 
-  MeshBuilder.CreateGround("ground", {width: 10, height: 10 }, scene);
+  MeshBuilder.CreateGround("ground", { width: 10, height: 10 }, scene);
 
-  const box = MeshBuilder.CreateBox("box", { size: 1}, scene);
+  const box = MeshBuilder.CreateBox("box", { size: 1 }, scene);
   box.position.y = 0.5;
 
   return scene;
@@ -38,9 +47,41 @@ const createScene = () => {
 
 const scene = createScene();
 
-engine.runRenderLoop(() => {
+let lastTime = performance.now();
+let framesThisSecond = 0;
+let fpsTimer = 0;
+let measuredFps = 0;
+
+function frame() {
+  const now = performance.now();
+  const frameTime = Math.min((now - lastTime) / 1000, 0.25);
+  lastTime = now;
+
+  // 1. Step simulation at fixed 60 Hz
+  simLoop.advance(frameTime);
+
+  // 2. Render scene
   scene.render();
-});
+
+  // 3. Measure FPS cleanly over 1-second windows
+  framesThisSecond++;
+  fpsTimer += frameTime;
+  if (fpsTimer >= 1.0) {
+    measuredFps = Math.round(framesThisSecond / fpsTimer);
+    framesThisSecond = 0;
+    fpsTimer = 0;
+  }
+
+  // 4. Update DOM debug overlay
+  const { totalTicks, tps } = simLoop.getStats();
+  if (overlayEL) {
+    overlayEL.textContent = `Ticks: ${totalTicks} | TPS: ${tps}/s | FPS: ${measuredFps}`;
+  }
+
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
 
 window.addEventListener("resize", () => {
   engine.resize();
