@@ -9,16 +9,21 @@ import {
 } from "@babylonjs/core";
 import { createSimLoop } from "./sim/loop.ts";
 import { createInitialState, stepSimulation } from "./sim/state.ts";
+import { InputController } from "./sim/input/inputController.ts";
+import { buildPlayerCommand } from "./sim/command.ts";
 
 const overlayEL = document.getElementById("debug-overlay");
 const state = createInitialState();
 
-const simLoop = createSimLoop((dt: number) => {
-  stepSimulation(state, dt);
-});
-
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
+const input = new InputController(canvas);
 const engine = new Engine(canvas, true);
+
+const simLoop = createSimLoop((dt: number, totalTicks: number) => {
+  const snapshot = input.consumeTickSnapshot();
+  const command = buildPlayerCommand(totalTicks, snapshot);
+  stepSimulation(state, dt, command);
+});
 
 const createScene = () => {
   const scene = new Scene(engine);
@@ -72,10 +77,15 @@ function frame() {
     fpsTimer = 0;
   }
 
-  // 4. Update DOM debug overlay
+ // 4. Update DOM debug overlay
   const { totalTicks, tps } = simLoop.getStats();
+  const cmd = state.lastCommand;
+  const locked = document.pointerLockElement === canvas;
+
   if (overlayEL) {
-    overlayEL.textContent = `Ticks: ${totalTicks} | TPS: ${tps}/s | FPS: ${measuredFps}`;
+    overlayEL.textContent = cmd
+      ? `Ticks: ${totalTicks} | TPS: ${tps}/s | FPS: ${measuredFps} | Lock: ${locked ? "ON" : "OFF"} | Move:(${cmd.moveX},${cmd.moveZ})`
+      : `Ticks: ${totalTicks} | TPS: ${tps}/s | FPS: ${measuredFps} | Lock: ${locked ? "ON" : "OFF"}`;
   }
 
   requestAnimationFrame(frame);
