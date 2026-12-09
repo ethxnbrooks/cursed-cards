@@ -8,6 +8,24 @@
   </head>
   <body>
     <canvas id="renderCanvas"></canvas>
+    <div
+      id="debug-overlay"
+      style="
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 9999;
+        padding: 6px 10px;
+        background: rgba(0, 0, 0, 0.75);
+        color: #00ff88;
+        font-family: monospace;
+        font-size: 13px;
+        border-radius: 4px;
+        pointer-events: none;
+      "
+    >
+      Ticks: 0 | TPS: 0/s | FPS: 0
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
