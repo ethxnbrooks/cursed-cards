@@ -8,7 +8,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import { createSimLoop } from "./sim/loop.ts";
-import { createInitialState, stepSimulation } from "./sim/state.ts";
+import { createInitialState, stepSimulation, type SimState } from "./sim/state.ts";
 import { InputController } from "./sim/input/inputController.ts";
 import { buildPlayerCommand } from "./sim/command.ts";
 
@@ -30,27 +30,54 @@ const createScene = () => {
   scene.clearColor = new Color4(0.08, 0.06, 0.14, 1);
 
   const camera = new ArcRotateCamera(
-    "camera",
+    "followCamera",
     -Math.PI / 2,
     Math.PI / 3,
-    8,
-    Vector3.Zero(),
+    state.camera.distance,
+    new Vector3(
+      state.player.pos.x,
+      state.player.pos.y + state.camera.heightOffset,
+      state.player.pos.z
+    ),
     scene
   );
-  camera.attachControl(canvas, true);
 
   const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
   light.intensity = 0.9;
 
-  MeshBuilder.CreateGround("ground", { width: 10, height: 10 }, scene);
+  MeshBuilder.CreateGround("ground", { width: 40, height: 40 }, scene);
 
-  const box = MeshBuilder.CreateBox("box", { size: 1 }, scene);
-  box.position.y = 0.5;
+  const playerMesh = MeshBuilder.CreateCapsule(
+    "player",
+    { height: 2, radius: 0.5 },
+    scene
+  );
+  playerMesh.position.set(state.player.pos.x, state.player.pos.y, state.player.pos.z);
 
-  return scene;
+  const nose = MeshBuilder.CreateBox("nose", { width: 0.25, height: 0.25, depth: 0.5 }, scene);
+  nose.parent = playerMesh;
+  nose.position.set(0, 0.35, 0.5);
+
+  return { scene, camera, playerMesh };
 };
 
-const scene = createScene();
+const { scene, camera, playerMesh } = createScene();
+
+function syncRenderFromState(sim: SimState) {
+  playerMesh.position.set(sim.player.pos.x, sim.player.pos.y, sim.player.pos.z);
+  playerMesh.rotation.y = sim.player.yaw;
+
+  camera.target.set(
+    sim.player.pos.x,
+    sim.player.pos.y + sim.camera.heightOffset,
+    sim.player.pos.z
+  );
+
+  // Align horizontal orbit so yaw = 0 places camera behind (-Z) looking toward +Z
+  camera.alpha = -Math.PI / 2 - sim.camera.yaw;
+  camera.beta = Math.min(Math.PI - 0.1, Math.max(0.1, Math.PI / 2 - sim.camera.pitch));
+  camera.radius = sim.camera.distance;
+}
 
 let lastTime = performance.now();
 let framesThisSecond = 0;
@@ -66,6 +93,7 @@ function frame() {
   simLoop.advance(frameTime);
 
   // 2. Render scene
+  syncRenderFromState(state);
   scene.render();
 
   // 3. Measure FPS cleanly over 1-second windows
@@ -77,7 +105,7 @@ function frame() {
     fpsTimer = 0;
   }
 
- // 4. Update DOM debug overlay
+  // 4. Update DOM debug overlay
   const { totalTicks, tps } = simLoop.getStats();
   const cmd = state.lastCommand;
   const locked = document.pointerLockElement === canvas;
