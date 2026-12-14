@@ -27,7 +27,7 @@ export const DEFAULT_ACTION_MAP: ActionMap = {
     MoveRight: ['KeyD', 'ArrowRight'],
     Sprint: ['ShiftLeft', 'ShiftRight'],
     Jump: ['Space'],
-    Dash: ['KeyQ', 'AltLeft'],
+    Dash: ['KeyQ', 'KeyK', 'AltLeft'],
     Block: ['KeyF', 'MouseRight'],
     M1: ['MouseLeft'],
     Skill1: ['Digit1'],
