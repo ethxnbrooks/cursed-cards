@@ -18,7 +18,17 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
 
 ### Completed Today
 
-**Block A (`feat/game-loop`):** Built a fixed 60 Hz simulation accumulator loop with frame-time clamping (`src/sim/loop.ts`), kept `sim/` free of `@babylonjs/*` imports, added a DOM debug overlay tracking total ticks, `TPS`, and `FPS`, and verified `TPS` stays steady at ~60/s under Chrome DevTools **4× CPU slowdown**.
-
+- **Block A (`feat/game-loop`):** Built a fixed 60 Hz simulation accumulator loop with frame-time clamping (`src/sim/loop.ts`), kept `sim/` free of `@babylonjs/*` imports, added a DOM debug overlay tracking total ticks, `TPS`, and `FPS`, and verified `TPS` stays steady at ~60/s under Chrome DevTools **4× CPU slowdown**.
 - **Block B (`feat/input-actions`):** Defined an action map (`MoveForward/Backward/Left/Right`, `Sprint`, `Jump`, `Dash`, `Block`, `M1`, `Skill1–4`, `Awaken`, `Domain`), implemented pointer lock on canvas click (`Esc` to release) in `InputController`, and built per-tick `PlayerCommand` objects consumed by the simulation loop.
 - **Block C (`feat/moving-capsule`):** Replaced the static test box with a player capsule mesh, implemented mouse-driven camera orbit (`yaw` and `pitch`) and camera-relative `WASD` movement so `W` always moves away from the camera, and synced `ArcRotateCamera` + mesh transforms from simulation state each frame.
+
+## Day 3 (Dec 11, 2026) — Havok Physics, Greybox Arena & HUD Layout
+
+### Completed Today
+
+- **PR Ritual (`feat/game-loop`, `feat/input-actions`, `feat/moving-capsule`):** Opened pull requests and merged the foundational game loop, input action mapping, and camera-relative movement branches.
+- **Physics & Greybox Arena (`feat/character-controller`):**
+  - Integrated Babylon.js Physics V2 with `@babylonjs/havok` (WASM) and `PhysicsCharacterController` for gravity, ground detection (`checkSupport`), and jumping (`Space`).
+  - Built a 40×40 m greybox arena (`src/game/arena.ts`) with static `PhysicsAggregate` colliders for the floor, four boundary walls, and four interior pillars so the player cannot fall through the floor or leave the arena bounds.
+  - Verified that Havok WASM initializes and runs properly on the deployed **Vercel Preview** build as well as locally.
+- **Block D — Figma HUD Wireframe (`Screens → HUD`):** Sketched the gameplay HUD layout in Figma featuring the top-center match timer, Bot HP bar, bottom-left player vitals (`HP 200`, `Stamina`, and `CE` bars), four bottom-center skill slots (`Skill 1–4`), and `Awaken` / `Domain` prompt badges.
