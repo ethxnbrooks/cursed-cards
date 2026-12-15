@@ -13,9 +13,14 @@ import { InputController } from "./sim/input/inputController.ts";
 import { buildPlayerCommand } from "./sim/command.ts";
 import { createSimLoop } from "./sim/loop.ts";
 import { createInitialState, stepSimulation, type SimState } from "./sim/state.ts";
+import { SimEventBus } from "./sim/events.ts";
+import { HudController } from "./ui/hudController.ts";
+import "./ui/hud.css"
 
 const overlayEL = document.getElementById("debug-overlay");
-const state = createInitialState();
+const events = new SimEventBus();
+const state = createInitialState(events);
+new HudController(events);
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
 const engine = new Engine(canvas, true);
@@ -43,7 +48,7 @@ async function start() {
     const command = buildPlayerCommand(totalTicks, snapshot);
 
     // Step pure sim (camera orbit & command tracking)
-    stepSimulation(state, dt, command);
+    stepSimulation(state, dt, command, events);
 
     // Step Havok character controller & sync sim player position
     character.update(dt, command, state.camera.yaw);

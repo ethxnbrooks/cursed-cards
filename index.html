@@ -7,6 +7,100 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <div id="hud-root" aria-label="Game HUD">
+      <!-- Top Center: Timer + Bot HP -->
+      <div class="hud-top-center">
+        <div id="hud-timer" class="hud-timer">02:00</div>
+        <div class="hud-bot-hp-wrap">
+          <div class="hud-bar-header">
+            <span>BOT</span>
+            <span id="hud-bot-hp-text">200 / 200</span>
+          </div>
+          <div class="hud-bar-track">
+            <div id="hud-bot-hp-fill" class="hud-bar-fill bot-hp"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Left: HP (200), Stamina, CE -->
+      <div class="hud-bottom-left">
+        <div class="hud-stat-row">
+          <div class="hud-bar-header">
+            <span>HP</span>
+            <span id="hud-hp-text">200 / 200</span>
+          </div>
+          <div class="hud-bar-track">
+            <div id="hud-hp-fill" class="hud-bar-fill hp"></div>
+          </div>
+        </div>
+
+        <div class="hud-stat-row">
+          <div class="hud-bar-header">
+            <span>STAMINA</span>
+            <span id="hud-stamina-text">100 / 100</span>
+          </div>
+          <div class="hud-bar-track">
+            <div id="hud-stamina-fill" class="hud-bar-fill stamina"></div>
+          </div>
+        </div>
+
+        <div class="hud-stat-row">
+          <div class="hud-bar-header">
+            <span>CE</span>
+            <span id="hud-ce-text">100 / 100</span>
+          </div>
+          <div class="hud-bar-track">
+            <div id="hud-ce-fill" class="hud-bar-fill ce"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center: 4 Skill Slots with SVG Cooldown Circles -->
+      <div class="hud-skills" id="hud-skills">
+        <div class="skill-slot" data-slot="1">
+          <span class="skill-key">1</span>
+          <svg class="cooldown-ring" viewBox="0 0 36 36">
+            <circle class="cooldown-ring-bg" cx="18" cy="18" r="15" />
+            <circle class="cooldown-ring-progress" cx="18" cy="18" r="15" />
+          </svg>
+          <span class="cooldown-label"></span>
+        </div>
+
+        <div class="skill-slot" data-slot="2">
+          <span class="skill-key">2</span>
+          <svg class="cooldown-ring" viewBox="0 0 36 36">
+            <circle class="cooldown-ring-bg" cx="18" cy="18" r="15" />
+            <circle class="cooldown-ring-progress" cx="18" cy="18" r="15" />
+          </svg>
+          <span class="cooldown-label"></span>
+        </div>
+
+        <div class="skill-slot" data-slot="3">
+          <span class="skill-key">3</span>
+          <svg class="cooldown-ring" viewBox="0 0 36 36">
+            <circle class="cooldown-ring-bg" cx="18" cy="18" r="15" />
+            <circle class="cooldown-ring-progress" cx="18" cy="18" r="15" />
+          </svg>
+          <span class="cooldown-label"></span>
+        </div>
+
+        <div class="skill-slot" data-slot="4">
+          <span class="skill-key">4</span>
+          <svg class="cooldown-ring" viewBox="0 0 36 36">
+            <circle class="cooldown-ring-bg" cx="18" cy="18" r="15" />
+            <circle class="cooldown-ring-progress" cx="18" cy="18" r="15" />
+          </svg>
+          <span class="cooldown-label"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Awaken & Domain Prompts -->
+      <div class="hud-prompts">
+        <div id="prompt-awaken" class="hud-prompt">[R] AWAKEN</div>
+        <div id="prompt-domain" class="hud-prompt domain">[F] DOMAIN</div>
+      </div>
+    </div>
+
     <canvas id="renderCanvas"></canvas>
     <div
       id="debug-overlay"

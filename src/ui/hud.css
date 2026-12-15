@@ -1,0 +1,203 @@
+#hud-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #ffffff;
+  z-index: 500;
+}
+
+/* Top Center: Timer + Bot HP */
+.hud-top-center {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-timer {
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(14, 11, 24, 0.85);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-bot-hp-wrap {
+  width: 340px;
+  background: rgba(14, 11, 24, 0.82);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Bottom Left: Player HP, Stamina, CE */
+.hud-bottom-left {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(14, 11, 24, 0.82);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hud-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hud-bar-track {
+  width: 100%;
+  height: 11px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 80ms linear;
+}
+
+.hud-bar-fill.hp {
+  background: #22c55e;
+}
+
+.hud-bar-fill.stamina {
+  background: #eab308;
+}
+
+.hud-bar-fill.ce {
+  background: #a855f7;
+}
+
+.hud-bar-fill.bot-hp {
+  background: #ef4444;
+}
+
+/* Bottom Center: 4 Skill Slots + Cooldown Circles */
+.hud-skills {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+.skill-slot {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background: rgba(20, 16, 34, 0.88);
+  border: 1.5px solid rgba(168, 85, 247, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skill-slot.on-cooldown {
+  border-color: rgba(255, 255, 255, 0.25);
+  opacity: 0.85;
+}
+
+.skill-key {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.cooldown-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+
+.skill-slot.on-cooldown .cooldown-ring {
+  opacity: 1;
+}
+
+.cooldown-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 3.5;
+}
+
+.cooldown-ring-progress {
+  fill: none;
+  stroke: #c084fc;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  /* Circumference for r=15 is 2 * PI * 15 ≈ 94.25 */
+  stroke-dasharray: 94.25;
+  stroke-dashoffset: 94.25;
+}
+
+.cooldown-label {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Bottom Right: Awaken & Domain Prompts */
+.hud-prompts {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-prompt {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: rgba(20, 16, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0.35;
+}
+
+.hud-prompt.ready {
+  opacity: 1;
+  border-color: #facc15;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+
+.hud-prompt.domain.ready {
+  border-color: #c084fc;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+}
