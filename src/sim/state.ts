@@ -1,7 +1,8 @@
 // src/sim/state.ts
-// STRICT RULE: Never import @babylonjs/* in this folder.
+// STRICT RULE: Never import @babylonjs/* or touch DOM in this folder.
 
 import type { PlayerCommand } from './actions.ts';
+import type { SimEventBus, SkillSlotIndex } from './events.ts';
 import {
   createDashState,
   stepDash,
@@ -20,9 +21,27 @@ export interface Vec3State {
   z: number;
 }
 
+export interface CooldownEntry {
+  remaining: number;
+  duration: number;
+}
+
+export type SkillCooldownMap = Record<SkillSlotIndex, CooldownEntry>;
+
 export interface SimState {
   stamina: StaminaState;
   dash: DashState;
+  hp: number;
+  maxHp: number;
+  ce: number;
+  maxCe: number;
+  ceRegenPerSec: number;
+  cooldowns: SkillCooldownMap;
+  botHp: number;
+  botMaxHp: number;
+  timerSec: number;
+  awakenReady: boolean;
+  domainReady: boolean;
   tick: number;
   simTime: number;
   lastCommand: PlayerCommand | null;
@@ -44,10 +63,75 @@ export interface SimState {
 const MIN_PITCH = -0.35;
 const MAX_PITCH = 1.15;
 
-export function createInitialState(): SimState {
+const SKILL_COOLDOWN_DURATIONS: Record<SkillSlotIndex, number> = {
+  1: 3.0,
+  2: 5.0,
+  3: 8.0,
+  4: 12.0,
+};
+
+const SKILL_CE_COSTS: Record<SkillSlotIndex, number> = {
+  1: 15,
+  2: 20,
+  3: 30,
+  4: 40,
+};
+
+function clamp(val: number, min: number, max: number): number {
+  if (val < min) return min;
+  if (val > max) return max;
+  return val;
+}
+
+function createInitialCooldowns(): SkillCooldownMap {
   return {
+    1: { remaining: 0, duration: SKILL_COOLDOWN_DURATIONS[1] },
+    2: { remaining: 0, duration: SKILL_COOLDOWN_DURATIONS[2] },
+    3: { remaining: 0, duration: SKILL_COOLDOWN_DURATIONS[3] },
+    4: { remaining: 0, duration: SKILL_COOLDOWN_DURATIONS[4] },
+  };
+}
+
+export function emitInitialHudState(state: SimState, bus: SimEventBus): void {
+  bus.emit('hpChanged', { hp: state.hp, maxHp: state.maxHp });
+  bus.emit('staminaChanged', {
+    stamina: state.stamina.current,
+    maxStamina: state.stamina.max,
+    guardBroken: state.stamina.guardBroken,
+  });
+  bus.emit('ceChanged', { ce: state.ce, maxCe: state.maxCe });
+  bus.emit('botHpChanged', { botHp: state.botHp, botMaxHp: state.botMaxHp });
+  bus.emit('timerChanged', { remainingSec: state.timerSec });
+  bus.emit('promptsChanged', {
+    awakenReady: state.awakenReady,
+    domainReady: state.domainReady,
+  });
+
+  for (const slot of [1, 2, 3, 4] as SkillSlotIndex[]) {
+    const cd = state.cooldowns[slot];
+    bus.emit('cooldownChanged', {
+      slot,
+      remainingSec: cd.remaining,
+      durationSec: cd.duration,
+    });
+  }
+}
+
+export function createInitialState(bus?: SimEventBus): SimState {
+  const state: SimState = {
     stamina: createStaminaState(),
     dash: createDashState(),
+    hp: 200,
+    maxHp: 200,
+    ce: 100,
+    maxCe: 100,
+    ceRegenPerSec: 8,
+    cooldowns: createInitialCooldowns(),
+    botHp: 200,
+    botMaxHp: 200,
+    timerSec: 120,
+    awakenReady: false,
+    domainReady: false,
     tick: 0,
     simTime: 0,
     lastCommand: null,
@@ -65,9 +149,35 @@ export function createInitialState(): SimState {
       sensitivity: 0.003,
     },
   };
+
+  if (bus) {
+    emitInitialHudState(state, bus);
+  }
+
+  return state;
 }
 
-export function stepSimulation(state: SimState, dt: number, command: PlayerCommand): void {
+export function stepSimulation(
+  state: SimState,
+  dt: number,
+  command: PlayerCommand,
+  bus?: SimEventBus
+): void {
+  const prevHp = state.hp;
+  const prevStamina = state.stamina.current;
+  const prevGuardBroken = state.stamina.guardBroken;
+  const prevCe = state.ce;
+  const prevBotHp = state.botHp;
+  const prevTimerCeil = Math.ceil(state.timerSec);
+  const prevAwakenReady = state.awakenReady;
+  const prevDomainReady = state.domainReady;
+  const prevRemaining: Record<SkillSlotIndex, number> = {
+    1: state.cooldowns[1].remaining,
+    2: state.cooldowns[2].remaining,
+    3: state.cooldowns[3].remaining,
+    4: state.cooldowns[4].remaining,
+  };
+
   state.tick += 1;
   state.simTime += dt;
   state.lastCommand = command;
@@ -131,5 +241,93 @@ export function stepSimulation(state: SimState, dt: number, command: PlayerComma
     state.player.pos.x += wishDir.x * moveSpeed * dt;
     state.player.pos.z += wishDir.z * moveSpeed * dt;
     state.player.yaw = Math.atan2(wishDir.x, wishDir.z);
+  }
+
+  // 7. CE passive regeneration & skill slot cooldowns
+  state.ce = clamp(state.ce + state.ceRegenPerSec * dt, 0, state.maxCe);
+
+  for (const slot of [1, 2, 3, 4] as SkillSlotIndex[]) {
+    const cd = state.cooldowns[slot];
+    if (cd.remaining > 0) {
+      cd.remaining = Math.max(0, cd.remaining - dt);
+    }
+  }
+
+  if (command.skillPressed) {
+    const slot = command.skillPressed;
+    const cd = state.cooldowns[slot];
+    const cost = SKILL_CE_COSTS[slot];
+    if (cd.remaining <= 0 && state.ce >= cost) {
+      state.ce = clamp(state.ce - cost, 0, state.maxCe);
+      cd.remaining = cd.duration;
+    }
+  }
+
+  // 8. Awaken / Domain readiness & match timer countdown
+  state.awakenReady = state.ce >= 60;
+  state.domainReady = state.ce >= state.maxCe;
+
+  if (command.awakenPressed && state.awakenReady) {
+    state.awakenReady = false;
+  }
+  if (command.domainPressed && state.domainReady) {
+    state.ce = 0;
+    state.domainReady = false;
+  }
+
+  state.hp = clamp(state.hp, 0, state.maxHp);
+  state.botHp = clamp(state.botHp, 0, state.botMaxHp);
+  state.timerSec = Math.max(0, state.timerSec - dt);
+
+  // 9. Emit HUD events only when values change
+  if (bus) {
+    if (state.hp !== prevHp) {
+      bus.emit('hpChanged', { hp: state.hp, maxHp: state.maxHp });
+    }
+
+    if (
+      state.stamina.current !== prevStamina ||
+      state.stamina.guardBroken !== prevGuardBroken
+    ) {
+      bus.emit('staminaChanged', {
+        stamina: state.stamina.current,
+        maxStamina: state.stamina.max,
+        guardBroken: state.stamina.guardBroken,
+      });
+    }
+
+    if (state.ce !== prevCe) {
+      bus.emit('ceChanged', { ce: state.ce, maxCe: state.maxCe });
+    }
+
+    if (state.botHp !== prevBotHp) {
+      bus.emit('botHpChanged', { botHp: state.botHp, botMaxHp: state.botMaxHp });
+    }
+
+    const nextTimerCeil = Math.ceil(state.timerSec);
+    if (nextTimerCeil !== prevTimerCeil) {
+      bus.emit('timerChanged', { remainingSec: state.timerSec });
+    }
+
+    if (
+      state.awakenReady !== prevAwakenReady ||
+      state.domainReady !== prevDomainReady
+    ) {
+      bus.emit('promptsChanged', {
+        awakenReady: state.awakenReady,
+        domainReady: state.domainReady,
+      });
+    }
+
+    for (const slot of [1, 2, 3, 4] as SkillSlotIndex[]) {
+      const currRem = state.cooldowns[slot].remaining;
+      if (currRem !== prevRemaining[slot]) {
+        bus.emit('cooldownChanged', {
+          slot,
+          remainingSec: currRem,
+          durationSec: state.cooldowns[slot].duration,
+        });
+      }
+    }
   }
 }
