@@ -57,6 +57,7 @@ export interface SimState {
     distance: number;
     heightOffset: number;
     sensitivity: number;
+    invertY: boolean;
   };
 }
 
@@ -147,6 +148,7 @@ export function createInitialState(bus?: SimEventBus): SimState {
       distance: 8,
       heightOffset: 1.3,
       sensitivity: 0.003,
+      invertY: false,
     },
   };
 
@@ -183,10 +185,14 @@ export function stepSimulation(
   state.lastCommand = command;
 
   // 1. Orbit camera from mouse deltas
+  const pitchSign = state.camera.invertY ? -1 : 1;
   state.camera.yaw -= command.lookDeltaX * state.camera.sensitivity;
   state.camera.pitch = Math.min(
     MAX_PITCH,
-    Math.max(MIN_PITCH, state.camera.pitch + command.lookDeltaY * state.camera.sensitivity)
+    Math.max(
+      MIN_PITCH,
+       state.camera.pitch + command.lookDeltaY * state.camera.sensitivity * pitchSign
+      )
   );
 
   // 2. Horizontal "away from camera" direction in the XZ plane

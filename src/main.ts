@@ -2,20 +2,20 @@
 import {
   Color4,
   Engine,
-  FreeCamera,
   HemisphericLight,
   Scene,
   Vector3,
 } from "@babylonjs/core";
 import { buildGreyboxArena } from "./game/arena.ts";
 import { createArenaCharacter, initHavokPhysics } from "./game/characterController.ts";
+import { createThirdPersonCamera } from "./game/thirdPersonCamera.ts";
 import { InputController } from "./sim/input/inputController.ts";
 import { buildPlayerCommand } from "./sim/command.ts";
 import { createSimLoop } from "./sim/loop.ts";
-import { createInitialState, stepSimulation, type SimState } from "./sim/state.ts";
+import { createInitialState, stepSimulation } from "./sim/state.ts";
 import { SimEventBus } from "./sim/events.ts";
 import { HudController } from "./ui/hudController.ts";
-import "./ui/hud.css"
+import "./ui/hud.css";
 
 const overlayEL = document.getElementById("debug-overlay");
 const events = new SimEventBus();
@@ -38,7 +38,7 @@ async function start() {
   state.player.pos.y = character.mesh.position.y;
   state.player.pos.z = character.mesh.position.z;
 
-  const camera = new FreeCamera("followCamera", new Vector3(0, 5, -8), scene);
+  const followCam = createThirdPersonCamera(scene, state, character.mesh.position);
 
   const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
   light.intensity = 0.9;
@@ -47,7 +47,7 @@ async function start() {
     const snapshot = input.consumeTickSnapshot();
     const command = buildPlayerCommand(totalTicks, snapshot);
 
-    // Step pure sim (camera orbit & command tracking)
+    // Step pure sim (camera orbit, stamina, cooldowns & command tracking)
     stepSimulation(state, dt, command, events);
 
     // Step Havok character controller & sync sim player position
@@ -56,24 +56,6 @@ async function start() {
     state.player.pos.y = character.mesh.position.y;
     state.player.pos.z = character.mesh.position.z;
   });
-
-  function syncRenderFromState(sim: SimState) {
-    const target = new Vector3(
-      sim.player.pos.x,
-      sim.player.pos.y + sim.camera.heightOffset,
-      sim.player.pos.z
-    );
-
-    const horizDist = Math.cos(sim.camera.pitch) * sim.camera.distance;
-    const vertDist = Math.sin(sim.camera.pitch) * sim.camera.distance;
-
-    const camX = sim.player.pos.x - Math.sin(sim.camera.yaw) * horizDist;
-    const camZ = sim.player.pos.z - Math.cos(sim.camera.yaw) * horizDist;
-    const camY = target.y + vertDist;
-
-    camera.position.set(camX, camY, camZ);
-    camera.setTarget(target);
-  }
 
   let lastTime = performance.now();
   let framesThisSecond = 0;
@@ -88,8 +70,8 @@ async function start() {
     // 1. Step simulation at fixed 60 Hz
     simLoop.advance(frameTime);
 
-    // 2. Render reads current sim state
-    syncRenderFromState(state);
+    // 2. Update smooth + wall-colliding camera & render scene
+    followCam.update(frameTime, state, character.mesh.position);
     scene.render();
 
     // 3. Measure FPS cleanly over 1-second windows
