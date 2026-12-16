@@ -1,34 +1,44 @@
 # Devlog
 
-## Day 1 (Dec 7, 2026)
+## Day 1 (Dec 7, 2026) — Setup, Rename, First Deploy & Figma
 
-- Set up repository branch protection, labels, milestones, and initial issue board.
+- Set up repo branch protectionn, labels, milestones, and initial issue board.
 - Created baseline project documentation (`README.md`, `DEVLOG.md`, `docs/GDD.md`, `docs/CREDITS.md`, `IDEAS.md`).
+- Scaffolded Vite + TS (`chore/project-setup`), installed Babylon + Havok + Vitest + ESLint + Prettier, set up the `§9.2` folders with `.gitkeep`, got the starter Babylon scene (`feat/hello-arena`) running, and deployed to Vercel.
 
 ### Figma Setup – Cursed Cards UI & Cards
 
 ![Figma Style Guide and Screens Setup](docs/design/style-guide.png)
 
-Created the `Cursed Cards – UI & Cards` file in Figma with the 3 free-tier pages: `Style Guide`, `Cards`, and `Screens`.
-Set up a 6-color Jujutsu Kaisen palette (`#120E1A`, `#1E172E`, `#7C3AED`, `#E11D48`, `#D97706`, `#F4EFEA`), two Google Fonts (`Cinzel` and `Inter`), and grade colors from `G4` to `Special`.
-Added two separate `Shift+S` sections (`Menus` and `HUD`) on the `Screens` page to keep menu and gameplay UI organized.
+Created the `Cursed Cards – UI & Cards` file in Figma with pages: `Style Guide`, `Cards`, and `Screens`.
+Sset up a 6-color Jujutsu Kaisen palette (`#120E1A`, `#1E172E`, `#7C3AED`, `#E11D48`, `#D97706`, `#F4EFEA`), two Google Fonts (`Cinzel` and `Inter`), and grade colors from `G4` to `Special`.
+Added two `Shift+S` sections (`Menus` and `HUD`) on the `Screens` page to keep menu and gameplay UI apart.
 You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9KZ6uvturyb/Cursed-Cards-%E2%80%93-UI---Cards?node-id=0-1&t=hQCVakwazvBJrw8J-1)
 
-## Day 2 Devlog — Game Loop, Input Commands & Camera-Relative Capsule
+## Day 2 (Dec 8 - 9, 2026) — Game Loop, Input Commands & Moving Capsule
 
-### Completed Today
+- **Block A (`feat/game-loop`):** Built a fixed 60 Hz sim accumulator loop with frame-time clamping in `sim/` (zero Babylon imports in `sim/`), added a DOM debug overlay showing tick count + `TPS` + `FPS`, and checked that `TPS` stays at 60/s even under Chrome DevTools **4× CPU slowdown**. Committed.
+- **Block B (`feat/input-actions`):** Made the action map (`Move`, `Sprint`, `Jump`, `Dash`, `Block`, `M1`, `Skill1–4`, `Awaken`, `Domain`), added pointer lock on canvas click (`Esc` releases it), and had controllers output a command object every sim tick so game/sim code only asks about actions. Committed.
+- **Block C (`feat/moving-capsule`):** Capsule player moves with WASD relative to the camera direction with a mouse-orbiting follow camera so `W` always moves away from the camera. Opened PRs.
 
-- **Block A (`feat/game-loop`):** Built a fixed 60 Hz simulation accumulator loop with frame-time clamping (`src/sim/loop.ts`), kept `sim/` free of `@babylonjs/*` imports, added a DOM debug overlay tracking total ticks, `TPS`, and `FPS`, and verified `TPS` stays steady at ~60/s under Chrome DevTools **4× CPU slowdown**.
-- **Block B (`feat/input-actions`):** Defined an action map (`MoveForward/Backward/Left/Right`, `Sprint`, `Jump`, `Dash`, `Block`, `M1`, `Skill1–4`, `Awaken`, `Domain`), implemented pointer lock on canvas click (`Esc` to release) in `InputController`, and built per-tick `PlayerCommand` objects consumed by the simulation loop.
-- **Block C (`feat/moving-capsule`):** Replaced the static test box with a player capsule mesh, implemented mouse-driven camera orbit (`yaw` and `pitch`) and camera-relative `WASD` movement so `W` always moves away from the camera, and synced `ArcRotateCamera` + mesh transforms from simulation state each frame.
+## Wed 9 - 10 Dec (E1) — Character Controller, Greybox Arena & HUD Sketch
 
-## Day 3 (Dec 11, 2026) — Havok Physics, Greybox Arena & HUD Layout
-
-### Completed Today
-
-- **PR Ritual (`feat/game-loop`, `feat/input-actions`, `feat/moving-capsule`):** Opened pull requests and merged the foundational game loop, input action mapping, and camera-relative movement branches.
 - **Physics & Greybox Arena (`feat/character-controller`):**
-  - Integrated Babylon.js Physics V2 with `@babylonjs/havok` (WASM) and `PhysicsCharacterController` for gravity, ground detection (`checkSupport`), and jumping (`Space`).
-  - Built a 40×40 m greybox arena (`src/game/arena.ts`) with static `PhysicsAggregate` colliders for the floor, four boundary walls, and four interior pillars so the player cannot fall through the floor or leave the arena bounds.
-  - Verified that Havok WASM initializes and runs properly on the deployed **Vercel Preview** build as well as locally.
-- **Block D — Figma HUD Wireframe (`Screens → HUD`):** Sketched the gameplay HUD layout in Figma featuring the top-center match timer, Bot HP bar, bottom-left player vitals (`HP 200`, `Stamina`, and `CE` bars), four bottom-center skill slots (`Skill 1–4`), and `Awaken` / `Domain` prompt badges.
+  - Hooked up Babylon Physics V2 + Havok (WASM) with gravity, ground check, and free jump (`Space`).
+  - Built the 40×40 m greybox arena (floor, boundary walls, and 4 pillars) so you cant escape the arena or fall through the floor.
+  - Committed, pushed, and verified Havok loads on the **Vercel Preview**, not just locally.
+- **Figma HUD Sketch (`Screens → HUD`):** Sketched out the HUD on `Screens → HUD` (HP 200, stamina, CE, 4 skill slots, Awaken/Domain prompts, bot HP, timer).
+
+## Dev Break (Fri 11 - 14 Decc)
+
+- No work was done over the weekeend.
+
+## Thu 10 - 15 Dec (E2) — Stamina + HUD
+
+- **Stamina (`feat/stamina-system`, issue #1):**
+  - Wrote the stamina rules in the GDD (max 100, sprint drain/s, dash chunk cost, block drain while held + per blocked hit, ~1s regen delay after idle, at 0 no sprint/dash and block = guard break).
+  - Built it purely in `sim/fighter/` (no Babylon imports) plus Dash (`Q`) burst and an i-frame flag.
+  - Ran Vitest tests (drain, regen delay, dash refused when too low, clamped between 0 and max) — 0 errors, committed.
+- **HUD (`feat/hud-v0`):**
+  - Built the DOM HUD from the Figma sketch (HP 200, stamina, CE bar, 4 skill slots with cooldown circles, bot HP, timer) driven by sim events (`hpChanged`, `staminaChanged`, `ceChanged`, `cooldownChanged`, etc.).
+  - Ran into a small error, fixed it, and committed.
