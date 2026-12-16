@@ -42,3 +42,14 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
 - **HUD (`feat/hud-v0`):**
   - Built the DOM HUD from the Figma sketch (HP 200, stamina, CE bar, 4 skill slots with cooldown circles, bot HP, timer) driven by sim events (`hpChanged`, `staminaChanged`, `ceChanged`, `cooldownChanged`, etc.).
   - Ran into a small error, fixed it, and committed.
+
+## Thu 10 Dec (E2) — Stamina, HUD & Third-Person Camera (Checkpoint 1)
+
+- **Stamina (`feat/stamina-system`, issue #1):**
+  - Added stamina rules in the GDD (max 100, sprint drain/s, dash chunk cost, block drain while held + per blocked hit, ~1s regen delay after idle, at 0 no sprint/dash and block = guard break).
+  - Built pure stamina & dash (`Q` burst + i-frame flag) logic in `sim/fighter/` with zero Babylon imports, and verified with Vitest tests (0 errors).
+- **HUD (`feat/hud-v0`):**
+  - Built the DOM HUD from the Figma sketch (HP 200, stamina, CE bar, 4 skill slots with cooldown circles, bot HP, timer) driven by sim events (`hpChanged`, `staminaChanged`, `ceChanged`, `cooldownChanged`, etc.).
+- **Third-Person Camera (`feat/third-person-camera`):**
+  - Added smooth follow (`lerp`) and wall/pillar collision so the camera doesn't clip out of bounds, plus `sensitivity` and `invertY` controls.
+  - Verified running, sprinting, dashing, jumping, and the stamina bar on the live link for **Checkpoint 1**, closed `v0.1 Movement`, and pushed/PR'd the branch.
