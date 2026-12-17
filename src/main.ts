@@ -1,6 +1,7 @@
 // src/main.ts
 import {
   Color4,
+  DirectionalLight,
   Engine,
   HemisphericLight,
   Scene,
@@ -9,6 +10,7 @@ import {
 import { buildGreyboxArena } from "./game/arena.ts";
 import { createArenaCharacter, initHavokPhysics } from "./game/characterController.ts";
 import { createThirdPersonCamera } from "./game/thirdPersonCamera.ts";
+import { createYujiVisual, syncYujiToCapsule } from "./render/yujiMesh.ts";
 import { InputController } from "./sim/input/inputController.ts";
 import { buildPlayerCommand } from "./sim/command.ts";
 import { createSimLoop } from "./sim/loop.ts";
@@ -33,15 +35,30 @@ async function start() {
   await initHavokPhysics(scene);
   buildGreyboxArena(scene);
 
+  // Physics stays on the capsule; hide the raw capsule visual once Yuji is mounted
   const character = createArenaCharacter(scene);
+  character.mesh.isVisible = false;
+  character.mesh.getChildMeshes().forEach((child) => {
+    child.isVisible = false;
+  });
+
+  const yujiRig = createYujiVisual(scene, "yuji");
+  // Capsule height is 2 => half-height is 1
+  const capsuleHalfHeight = 1;
+
   state.player.pos.x = character.mesh.position.x;
   state.player.pos.y = character.mesh.position.y;
   state.player.pos.z = character.mesh.position.z;
+  syncYujiToCapsule(yujiRig, character.mesh.position, capsuleHalfHeight, character.mesh.rotation.y);
 
   const followCam = createThirdPersonCamera(scene, state, character.mesh.position);
 
-  const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
-  light.intensity = 0.9;
+  const hemiLight = new HemisphericLight("hemiLight", new Vector3(0, 1, 0), scene);
+  hemiLight.intensity = 0.75;
+
+  const dirLight = new DirectionalLight("dirLight", new Vector3(-0.5, -1, -0.6), scene);
+  dirLight.position = new Vector3(12, 20, 12);
+  dirLight.intensity = 0.85;
 
   const simLoop = createSimLoop((dt: number, totalTicks: number) => {
     const snapshot = input.consumeTickSnapshot();
@@ -70,7 +87,13 @@ async function start() {
     // 1. Step simulation at fixed 60 Hz
     simLoop.advance(frameTime);
 
-    // 2. Update smooth + wall-colliding camera & render scene
+    // 2. Sync Yuji visual rig to physics capsule, update camera & render scene
+    syncYujiToCapsule(
+      yujiRig,
+      character.mesh.position,
+      capsuleHalfHeight,
+      character.mesh.rotation.y
+    );
     followCam.update(frameTime, state, character.mesh.position);
     scene.render();
 

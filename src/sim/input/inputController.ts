@@ -174,7 +174,9 @@ export class InputController {
   };
 
   private onMouseMove = (e: MouseEvent): void => {
-    if (!this.pointerLocked) return;
+    // Allow free camera orbit either when pointer-locked or while holding Right-Click (Roblox style)
+    const rightMouseHeld = (e.buttons & 2) === 2;
+    if (!this.pointerLocked && !rightMouseHeld) return;
     this.lookDeltaX += e.movementX;
     this.lookDeltaY += e.movementY;
   };

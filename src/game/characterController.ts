@@ -56,30 +56,31 @@ export function createArenaCharacter(scene: Scene): ArenaCharacter {
     const support = controller.checkSupport(dt, down);
     const isGrounded = support.supportedState === CharacterSupportedState.SUPPORTED;
 
-    // 2. Camera-relative XZ movement
+    // 2. Camera-relative XZ movement:
+    // W (moveZ = +1) moves away from camera (+sin(yaw), 0, +cos(yaw))
+    // D (moveX = +1) moves right of camera (+cos(yaw), 0, -sin(yaw))
     const awayX = Math.sin(cameraYaw);
     const awayZ = Math.cos(cameraYaw);
     const rightX = Math.cos(cameraYaw);
     const rightZ = -Math.sin(cameraYaw);
 
-    let wishX = awayX * command.moveZ + rightX * command.moveX;
-    let wishZ = awayZ * command.moveZ + rightZ * command.moveX;
-    const mag = Math.hypot(wishX, wishZ);
+    let dirX = awayX * command.moveZ + rightX * command.moveX;
+    let dirZ = awayZ * command.moveZ + rightZ * command.moveX;
+    const mag = Math.hypot(dirX, dirZ);
 
     const speed = moveSpeed * (command.sprint ? sprintMult : 1);
-    if (mag > 0) {
-      wishX = (wishX / mag) * speed;
-      wishZ = (wishZ / mag) * speed;
-      mesh.rotation.y = Math.atan2(wishX, wishZ);
+    if (mag > 0.0001) {
+      dirX /= mag;
+      dirZ /= mag;
+      velocity.x = dirX * speed;
+      velocity.z = dirZ * speed;
+      mesh.rotation.y = Math.atan2(dirX, dirZ);
     } else {
-      wishX = 0;
-      wishZ = 0;
+      velocity.x = 0;
+      velocity.z = 0;
     }
 
-    // 3. Horizontal velocity + free jump (Space) + gravity
-    velocity.x = wishX;
-    velocity.z = wishZ;
-
+    // 3. Free jump (Space) + gravity
     if (isGrounded && velocity.y < 0) {
       velocity.y = 0;
     }

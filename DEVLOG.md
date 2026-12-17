@@ -43,7 +43,7 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
   - Built the DOM HUD from the Figma sketch (HP 200, stamina, CE bar, 4 skill slots with cooldown circles, bot HP, timer) driven by sim events (`hpChanged`, `staminaChanged`, `ceChanged`, `cooldownChanged`, etc.).
   - Ran into a small error, fixed it, and committed.
 
-## Thu 10 Dec (E2) — Stamina, HUD & Third-Person Camera (Checkpoint 1)
+## Wed 16 Dec (E2) — Stamina, HUD & Third-Person Camera (Checkpoint 1)
 
 - **Stamina (`feat/stamina-system`, issue #1):**
   - Added stamina rules in the GDD (max 100, sprint drain/s, dash chunk cost, block drain while held + per blocked hit, ~1s regen delay after idle, at 0 no sprint/dash and block = guard break).
@@ -53,3 +53,11 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
 - **Third-Person Camera (`feat/third-person-camera`):**
   - Added smooth follow (`lerp`) and wall/pillar collision so the camera doesn't clip out of bounds, plus `sensitivity` and `invertY` controls.
   - Verified running, sprinting, dashing, jumping, and the stamina bar on the live link for **Checkpoint 1**, closed `v0.1 Movement`, and pushed/PR'd the branch.
+
+## Wed 16 – Thu 17 Dec (2026) — Low-Poly Yuji Rig
+
+- **Fighter Looks, Part 1 (`render/yujiMesh.ts`):**
+  - Built Yuji from Babylon.js primitives (sphere head `Ø0.78m`, boxy torso `0.64×0.82m`, cylinder collar + back hood, ring of spiky `#E11D48` hair cones, arms/legs, and red shoes) using flat-shaded materials from the Style Guide palette.
+  - Parented every part under a root `TransformNode` with separate arm/leg pivots so limbs are ready to animate later, and swapped it in visually while keeping all Havok physics and collisions on the capsule collider.
+  - Updated camera raycasts to ignore `yuji_` child meshes and added a `DirectionalLight` + `HemisphericLight` combo so the low-poly planes read cleanly on an 8GB laptop.
+  - Tested running, sprinting, dashing, jumping, and orbiting in Chrome — everything moves together cleanly, committed.
