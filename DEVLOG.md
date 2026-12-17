@@ -61,3 +61,16 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
   - Parented every part under a root `TransformNode` with separate arm/leg pivots so limbs are ready to animate later, and swapped it in visually while keeping all Havok physics and collisions on the capsule collider.
   - Updated camera raycasts to ignore `yuji_` child meshes and added a `DirectionalLight` + `HemisphericLight` combo so the low-poly planes read cleanly on an 8GB laptop.
   - Tested running, sprinting, dashing, jumping, and orbiting in Chrome — everything moves together cleanly, committed.
+
+## Thu 17 Dec (2026) — Combat Core (`feat/combat-core`)
+
+- **Fighter Basics & Second Yuji:**
+  - Gave each fighter its own HP (`200`), max HP, `ATK`, `DEF`, team (`player` / `bot`), and minimal states (`Idle`, `Moving`, `Attacking`, `Hitstun`, `KO`), sketching allowed transitions on paper so `Hitstun` cant attack and `KO` blocks actions.
+  - Spawned a second Yuji rig with darker/red-tinted colours across the arena as a stationary training dummy with its own physics capsule so both fighters collide cleanly without walking through each other.
+- **3-Hit M1 Punch Combo (Left Click):**
+  - Stored data for hits 1, 2, and 3 (`damage`, `startup`, `active`, `recovery`, `reach`, plus stronger knockback on hit 3) and added a once-per-punch hit guard so each swing only deals damage once instead of every tick.
+  - Added combo-window chaining when clicking near the end of a punch, returning to `Idle` after hit 3 or when timing runs out, with a small forward lunge and arm swing visual.
+- **Damage, Hitstun, Knockback & KO:**
+  - Wired the `Base × ATK ÷ (ATK + DEF) × 2` damage formula, clamped HP at `0`, applied hitstun + knockback push (heavier on the 3rd hit), added a brief bright hit-flash, and triggered a `KO` event when HP reaches `0`.
+- **HUD Wiring & Mini-Ritual:**
+  - Connected HP changes to the existing HUD so punching the dummy drops the `BOT` HP bar and `x / 200` readout, pushed `feat/combat-core`, opened/merged the PR, and verified hitting and KO'ing the dummy on the live link.
