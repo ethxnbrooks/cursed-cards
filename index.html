@@ -7,6 +7,49 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <div
+      id="match-banner"
+      class="match-banner hidden"
+      aria-live="assertive"
+    ></div>
+
+    <!-- Title Screen -->
+    <section id="title-screen" class="overlay-screen" aria-label="Title Screen">
+      <div class="screen-card">
+        <h1 class="game-title">CURSED CARDS</h1>
+        <p class="game-tagline">A Jujutsu Kaisen fan fighter</p>
+
+        <div class="controls-box">
+          <div class="controls-title">Controls</div>
+          <p class="controls-line">
+            WASD move · Shift sprint · Mouse look · Space jump · Left click
+            punch (3-hit combo)
+          </p>
+        </div>
+
+        <button id="btn-play" type="button" class="primary-btn">Play</button>
+      </div>
+    </section>
+
+    <!-- Results Screen -->
+    <section
+      id="results-screen"
+      class="overlay-screen hidden"
+      aria-label="Match Results"
+    >
+      <div class="screen-card">
+        <h2 id="results-outcome" class="results-title">YOU WIN</h2>
+        <div class="results-actions">
+          <button id="btn-rematch" type="button" class="primary-btn">
+            Rematch
+          </button>
+          <button id="btn-main-menu" type="button" class="secondary-btn">
+            Main Menu
+          </button>
+        </div>
+      </div>
+    </section>
+
     <div id="hud-root" aria-label="Game HUD">
       <!-- Top Center: Timer + Bot HP -->
       <div class="hud-top-center">

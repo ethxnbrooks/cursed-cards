@@ -74,3 +74,15 @@ You can check out the design over at (https://www.figma.com/design/cLSYbBVh31j9K
   - Wired the `Base × ATK ÷ (ATK + DEF) × 2` damage formula, clamped HP at `0`, applied hitstun + knockback push (heavier on the 3rd hit), added a brief bright hit-flash, and triggered a `KO` event when HP reaches `0`.
 - **HUD Wiring & Mini-Ritual:**
   - Connected HP changes to the existing HUD so punching the dummy drops the `BOT` HP bar and `x / 200` readout, pushed `feat/combat-core`, opened/merged the PR, and verified hitting and KO'ing the dummy on the live link.
+
+## Thu 17 Dec (2026) — Bot, Match Flow & Title Screen (🎯 Lock-In Build)
+
+- **Bot Controller (`feat/bot-match-flow`):**
+  - Built a bot controller that outputs the same per-tick command shape as the keyboard/input layer and attached it to the second Yuji rig.
+  - Added chase, attack combo pacing, back-off (after combos or low HP), facing toward the player, and a reaction delay so fights feel dynamic and beatable.
+- **Match Flow (`Countdown` → `Fight` → `KO` → `Results`):**
+  - Added `3 · 2 · 1 · FIGHT!` countdown where fighters cant move until `FIGHT!`, `K.O.` hold on knockout, and match timer handling (`TIME!` on timeout with higher HP win or draw).
+  - Built the Results screen (`YOU WIN` / `YOU LOSE` / `DRAW`) with **Rematch** (resetting both HPs to 200, stamina, timer, states, spawn positions, and bot AI) and **Main Menu** buttons, releasing pointer lock on Results.
+- **Title Screen & Lock-In Check:**
+  - Added the `CURSED CARDS` title screen (`A Jujutsu Kaisen fan fighter`), controls list, and **Play** button to hide the screen, lock pointer, and start countdown.
+  - Ran the full `Title → Play → Countdown → Fight → KO → Results → Rematch → Main Menu` loop multiple times without reloading, merged the PR, and tested the live link in incognito (logged around ~1:38 PM).
