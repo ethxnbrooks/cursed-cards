@@ -15,6 +15,7 @@ export interface SimEventMap {
   botHpChanged: { botHp: number; botMaxHp: number };
   timerChanged: { remainingSec: number };
   promptsChanged: { awakenReady: boolean; domainReady: boolean };
+  ko: { winnerId: string; loserId: string; team: "player" | "bot" };
 }
 
 export type SimEventName = keyof SimEventMap;
