@@ -48,7 +48,8 @@ export function createThirdPersonCamera(
       mesh.name === "player" ||
       mesh.name === "nose" ||
       mesh.name === "arenaFloor" ||
-      mesh.name.startsWith("yuji_")
+      mesh.name.startsWith("yuji_") ||
+      mesh.name.startsWith("bot_yuji_")
     ) {
       return false;
     }
@@ -86,8 +87,9 @@ export function createThirdPersonCamera(
       }
     }
 
-    const targetLerp = 1 - Math.exp(-16 * dt);
-    const posLerp = 1 - Math.exp(-14 * dt);
+    // Snappy Roblox-like follow response while keeping smooth wall-collision pullback
+    const targetLerp = 1 - Math.exp(-22 * dt);
+    const posLerp = 1 - Math.exp(-18 * dt);
 
     Vector3.LerpToRef(smoothedTarget, desiredTarget, targetLerp, smoothedTarget);
     Vector3.LerpToRef(smoothedCamPos, finalCamPos, posLerp, smoothedCamPos);

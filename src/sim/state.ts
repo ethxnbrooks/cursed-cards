@@ -61,8 +61,8 @@ export interface SimState {
   };
 }
 
-const MIN_PITCH = -0.35;
-const MAX_PITCH = 1.15;
+const MIN_PITCH = -0.25;
+const MAX_PITCH = 1.05;
 
 const SKILL_COOLDOWN_DURATIONS: Record<SkillSlotIndex, number> = {
   1: 3.0,
@@ -144,9 +144,9 @@ export function createInitialState(bus?: SimEventBus): SimState {
     },
     camera: {
       yaw: 0,
-      pitch: 0.35,
-      distance: 8,
-      heightOffset: 1.3,
+      pitch: 0.28,
+      distance: 7.5,
+      heightOffset: 1.45,
       sensitivity: 0.003,
       invertY: false,
     },
@@ -184,15 +184,15 @@ export function stepSimulation(
   state.simTime += dt;
   state.lastCommand = command;
 
-  // 1. Orbit camera from mouse deltas
+  // 1. Orbit camera from mouse deltas (Roblox-style yaw + clamped pitch)
   const pitchSign = state.camera.invertY ? -1 : 1;
-  state.camera.yaw -= command.lookDeltaX * state.camera.sensitivity;
+  state.camera.yaw += command.lookDeltaX * state.camera.sensitivity;
   state.camera.pitch = Math.min(
     MAX_PITCH,
     Math.max(
       MIN_PITCH,
-       state.camera.pitch + command.lookDeltaY * state.camera.sensitivity * pitchSign
-      )
+      state.camera.pitch + command.lookDeltaY * state.camera.sensitivity * pitchSign
+    )
   );
 
   // 2. Horizontal "away from camera" direction in the XZ plane

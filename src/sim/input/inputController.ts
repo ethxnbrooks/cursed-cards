@@ -68,6 +68,7 @@ export class InputController {
   private lookDeltaX = 0;
   private lookDeltaY = 0;
   private pointerLocked = false;
+  private rightDragging = false;
 
   private readonly codeToActions = new Map<string, GameAction[]>();
 
@@ -139,6 +140,7 @@ export class InputController {
       }
       this.held[action] = false;
     }
+    this.rightDragging = false;
     this.lookDeltaX = 0;
     this.lookDeltaY = 0;
   }
@@ -156,6 +158,9 @@ export class InputController {
   };
 
   private onCanvasMouseDown = (e: MouseEvent): void => {
+    if (e.button === 2) {
+      this.rightDragging = true;
+    }
     const binding = mouseButtonToBinding(e.button);
     if (binding) {
       this.setBindingState(binding, true);
@@ -167,6 +172,9 @@ export class InputController {
   };
 
   private onMouseUp = (e: MouseEvent): void => {
+    if (e.button === 2) {
+      this.rightDragging = false;
+    }
     const binding = mouseButtonToBinding(e.button);
     if (binding) {
       this.setBindingState(binding, false);
@@ -174,8 +182,8 @@ export class InputController {
   };
 
   private onMouseMove = (e: MouseEvent): void => {
-    // Allow free camera orbit either when pointer-locked or while holding Right-Click (Roblox style)
-    const rightMouseHeld = (e.buttons & 2) === 2;
+    // Classic Roblox-style orbit: works when pointer-locked OR while holding right-click drag
+    const rightMouseHeld = this.rightDragging || (e.buttons & 2) === 2;
     if (!this.pointerLocked && !rightMouseHeld) return;
     this.lookDeltaX += e.movementX;
     this.lookDeltaY += e.movementY;
